@@ -3,7 +3,7 @@
 Install the Go submodule:
 
 ```sh
-go get github.com/netdata/systemd-journal-sdk/go@v0.6.1
+go get github.com/netdata/systemd-journal-sdk/go@v0.6.4
 ```
 
 Import the journal package:
@@ -386,6 +386,18 @@ if err != nil {
     return err
 }
 fmt.Println(string(encoded))
+```
+
+Customize `NetdataFunctionConfig.SourceSelectorName` and
+`SourceSelectorHelp` when the same function shape serves a domain-specific
+journal backend. The wire id remains `__logs_sources`; only the label and help
+shown by Netdata change.
+
+```go
+config := journal.SystemdJournalNetdataFunctionConfig()
+config.SourceSelectorName = "Trap Jobs"
+config.SourceSelectorHelp = "Select the trap job to query"
+function := journal.NewNetdataJournalFunction(config, journal.SystemdJournalProfile{})
 ```
 
 This layer is Netdata-specific. Generic log explorers should use Explorer
