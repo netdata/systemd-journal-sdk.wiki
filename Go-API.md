@@ -7,7 +7,7 @@ Install the Go submodule:
 
 <!-- illustrative-only: registry install command -->
 ```sh
-go get github.com/netdata/systemd-journal-sdk/go@v0.6.4
+go get github.com/netdata/systemd-journal-sdk/go@v0.7.0
 ```
 
 Import the journal package:
@@ -446,3 +446,6 @@ if err := journal.VerifyFile("/var/log/journal/example/system.journal"); err != 
 
 Use `VerifyFileWithKey` for sealed files when a verification key is available.
 Verification is for integrity checks, not normal query serving.
+File-path verification uses the same bounded reader access architecture as
+normal file reads, so it avoids whole-file resident buffers while still walking
+the object graph and sealed HMAC ranges.

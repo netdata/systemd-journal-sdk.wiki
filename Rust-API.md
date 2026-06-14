@@ -8,7 +8,7 @@ The normal Rust dependency is the public SDK package:
 <!-- illustrative-only: crates.io dependency declaration -->
 ```toml
 [dependencies]
-journal = { package = "systemd-journal-sdk", version = "0.6.4" }
+journal = { package = "systemd-journal-sdk", version = "0.7.0" }
 ```
 
 Use the lower-level packages only when the public package does not expose the
@@ -18,8 +18,8 @@ type you need. For example, structured directory writes currently use
 <!-- illustrative-only: crates.io dependency declaration -->
 ```toml
 [dependencies]
-journal = { package = "systemd-journal-sdk", version = "0.6.4" }
-journal_log_writer = { package = "systemd-journal-sdk-log-writer", version = "0.6.4" }
+journal = { package = "systemd-journal-sdk", version = "0.7.0" }
+journal_log_writer = { package = "systemd-journal-sdk-log-writer", version = "0.7.0" }
 ```
 
 ## Read One File
@@ -385,3 +385,6 @@ verify_file("/var/log/journal/example/system.journal")?;
 
 Use `verify_file_with_key()` for sealed files when a verification key is
 available. Verification is for integrity checks, not normal query serving.
+File-path verification uses the same bounded reader access architecture as
+normal file reads, so it avoids whole-file resident buffers while still walking
+the object graph and sealed HMAC ranges.
