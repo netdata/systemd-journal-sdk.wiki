@@ -7,7 +7,7 @@ Install the Go submodule:
 
 <!-- illustrative-only: registry install command -->
 ```sh
-go get github.com/netdata/systemd-journal-sdk/go@v0.7.0
+go get github.com/netdata/systemd-journal-sdk/go@v0.7.1
 ```
 
 Import the journal package:
@@ -86,7 +86,10 @@ for {
 ```
 
 This avoids entry map construction and lets the callback decide which payloads
-to inspect.
+to inspect. `VisitEntryPayloads` is callback-scoped in Go: the `[]byte` passed
+to the callback is valid only until that callback returns. It does not provide
+the row-level lifetime guarantee. Use `EnumerateEntryPayload` for row-level
+borrowed payloads, or copy/use `CollectEntryPayloads` when data must be kept.
 
 ## Enumerate Current-Row DATA With Row Lifetime
 
@@ -145,8 +148,9 @@ level and merges files in journal order.
 
 ## Use Snapshot Bounds For Query Workloads
 
-The default Go reader uses mmap-backed live bounds on Unix. Use snapshot bounds
-when a query may ignore entries appended after it starts.
+The default Go reader uses mmap-backed live bounds on supported Unix-family and
+Windows targets. Use snapshot bounds when a query may ignore entries appended
+after it starts.
 
 <!-- verify-example: lang=go id=go-snapshot-bounds -->
 ```go
@@ -163,8 +167,10 @@ if err != nil {
 defer r.Close()
 ```
 
-Use `WithAccessMode(journal.ReaderAccessReadAt)` only when mmap is undesirable
-for diagnostics or constrained environments.
+`ReaderAccessReadAt` is not a production reader mode. It is retained only for
+tests, diagnostics, constrained-platform investigation, and controlled fallback
+evidence. If `ReaderAccessAuto` selects read-at in production, treat that as a
+deployment issue to investigate and benchmark before accepting.
 
 ## Query Unique Values Through Indexes
 

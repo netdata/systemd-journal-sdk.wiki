@@ -52,14 +52,17 @@ Avoid:
 
 Use this for pipelines that traverse rows and process payloads directly.
 
-Rust and Go are the production reader targets. On platforms without mmap-backed
-access, Go falls back to positioned file I/O and should be re-benchmarked for
-the target workload. Node.js and Python are compatibility/parity surfaces today,
-not high-throughput reader baselines.
+Rust and Go are the production reader targets. Go production readers should use
+rolling mmap on supported Unix-family and Windows targets; a selected read-at
+fallback is a deployment signal to investigate, benchmark, and explicitly
+accept before production use. Python uses mmap where the Python standard
+library supports it but remains a compatibility/parity surface today, not a
+high-throughput reader baseline. Node.js default-package readers use bounded
+positioned reads because Node core has no portable mmap API.
 
 Recommended:
 
-- payload visitor;
+- payload visitor for immediate payload processing;
 - snapshot bounds when appends during the scan do not matter;
 - FIELD/DATA index APIs for field names and unique values;
 - avoid formatting until the final output boundary.
