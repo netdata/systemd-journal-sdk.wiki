@@ -19,7 +19,7 @@ Use the public Rust package for normal integrations:
 
 ```toml
 [dependencies]
-journal = { package = "systemd-journal-sdk", version = "0.7.2" }
+journal = { package = "systemd-journal-sdk", version = "0.7.3" }
 ```
 
 The alias keeps imports short:
@@ -36,7 +36,7 @@ layout.
 ## Install Go
 
 ```sh
-go get github.com/netdata/systemd-journal-sdk/go@v0.7.2
+go get github.com/netdata/systemd-journal-sdk/go@v0.7.3
 ```
 
 Then import:
@@ -86,8 +86,10 @@ timestamps, machine IDs, boot IDs, and metadata. They do not discover host
 identity, run external programs, read `/proc`, or acquire writer locks
 implicitly.
 
-Host identity discovery and cooperating-writer locks are optional helpers. Use
-them only when the integration explicitly needs them.
+Writers require explicit machine ID, boot ID, and generated-entry monotonic
+timestamps. Host identity discovery and cooperating-writer locks are optional
+helpers. Use them only when the integration explicitly needs them, and pass
+helper results to the writer explicitly.
 
 ## Production Defaults
 
